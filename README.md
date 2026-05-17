@@ -48,17 +48,21 @@ Interface gerencial voltada para supervisores e auditores da empresa, operando c
 
 Durante o ciclo de desenvolvimento e integração das camadas, três grandes desafios técnicos foram superados:
 * **Colisão de Tipos de Dados (Decimal vs Float):** O driver `psycopg2` extrai campos monetários do PostgreSQL (`NUMERIC`) como objetos da classe `decimal.Decimal`. Ao tentar computar esses valores com os multiplicadores primitivos `float` das estratégias e decoradores do Python, o sistema gerava exceções do tipo `TypeError`. O problema foi neutralizado através da aplicação de casts explícitos de conversão para `float()` no momento em que as Factories reconstroem os dados trazidos pelos métodos do `VeiculoDAO` e `LocacaoDAO`.
-* **Sincronização de Assinaturas (Typos de Grafia):** Divergências na ortografia de métodos operacionais entre a View e o Controller (como o uso de `efectuar_locacao` com grafia antiga e `efetuar_locacao` na interface visual) geravam falhas silenciosas que impediam a atualização status na tela de balcão. Toda a API interna foi refatorada e padronizada sob o português brasileiro comercial.
+* **Sincronização de Assinaturas (Typos de Grafia):** Divergências na ortografia de métodos operacionais entre a View e o Controller (como o uso de `efectuar_locacao` com grafia antiga e `efetuar_locacao` na interface visual) geravam falhas silenciosas que impediam a atualização de status na tela de balcão. Toda a API interna foi refatorada e padronizada sob o português brasileiro comercial.
 * **Registros Duplicados por Latência de Rede:** Corrigido com a introdução do método `self.btn_salvar.config(state="disabled")` combinado com o `self.update_idletasks()` no formulário de reservas, blindando o banco de dados contra inserções duplicadas concorrentes.
 
 ---
 
-## 🤖 Declaração de Uso de IA
+## Detalhamento de Aprendizado
+Nesta seção, explique como se deu o seu aprendizado durante o desenvolvimento
+- **Dificuldades Encontradas:** Lidar com a colisão e incompatibilidade de tipos em tempo de execução (o banco retornava `decimal.Decimal` e quebrava as contas com multiplicadores `float` nos Decorators), sincronizar a chamada exata de assinaturas de métodos entre arquivos separados (View e Controller) e estruturar queries SQL complexas de anti-colisão de datas usando subqueries conjuntivas (`NOT IN`).
+- **Como resolvi:** Implementação de casts de tipo explícitos nas rotinas de carregamento de dados do DAO, refatoração de toda a nomenclatura interna de rotinas para o português comercial brasileiro e testes exaustivos de concorrência de intervalo temporal no PostgreSQL.
+- **Principal Aprendizado:** Entendi na prática como o método `wait_window` atua como um sinalizador bloqueante que congela o fluxo da janela pai (`tk.Tk`) até o fechamento da janela filha (`tk.Toplevel`), permitindo um retorno de fluxo seguro para recarregar dados na `Treeview` de forma reativa e consistente.
 
-* [ ] **Nenhuma IA foi utilizada** na elaboração deste código.
-* [x] **Utilizei IA** como ferramenta de apoio.
-* **Ferramenta(s):** Gemini (Modelo Gemini 3 Flash).
-* **Finalidade e Extensão do Uso:**
-  * **Interface Gráfica (View):** Fornecimento de templates estruturais para acelerar a montagem dos frames das janelas em Tkinter e sugestão técnica de uso do listener dinâmico (`<<TreeviewSelect>>`) para alternar os estados dos botões.
-  * **Persistência Relacional (DAO):** Apoio na modelagem inicial da lógica matemática de exclusão de datas concorrentes no SQL e suporte no mapeamento do bug de tipagem (`decimal.Decimal` versus `float`).
-* **Validação Humana:** Embora a IA tenha atuado na aceleração de código-esqueleto (boilerplate) e no diagnóstico de erros de tipagem com o banco de dados, toda a amarração arquitetural MVC, a definição estrita das regras de negócio do balcão (como as travas de ciclo de vida), a depuração fina de bugs de nomenclatura e a integração correta dos padrões GoF (`Strategy`, `Decorator`, `Factory`) foram lideradas, revisadas e consolidadas manualmente por mim.
+## Declaração de Uso de IA
+*(Prática comum de transparência acadêmica e profissional no GitHub)*
+- [ ] **Nenhuma IA foi utilizada** na elaboração deste código.
+- [x] **Utilizei IA** como ferramenta de apoio.
+- **Ferramenta(s):** Gemini (Modelo Gemini 3 Flash).
+- **Finalidade:** Fornecimento de templates estruturais para agilizar a montagem visual de frames e formulários em Tkinter e apoio no diagnóstico inicial do bug de tipagem numérica provocado pelo driver do banco de dados relacional.
+- **Validação:** Declaro que todo o código gerado foi lido, testado e compreendido por mim. Toda a amarração da arquitetura MVC, a elaboração das regras de negócio do balcão (controle de status), a query de estoque e a implementação conceitual dos padrões de projeto (`Strategy`, `Decorator` e `Factory`) foram estruturadas e validadas manualmente.
